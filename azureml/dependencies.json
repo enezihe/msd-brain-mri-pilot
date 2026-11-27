@@ -1,0 +1,100 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "owner": {"type": "string"},
+    "tenantId": {"type": "string"}
+  },
+  "variables": {
+    "tags": {
+      "project": "msd-brain-poc",
+      "environment": "pilot",
+      "owner": "[parameters('owner')]",
+      "costCentre": "TR06",
+      "dataClassification": "public-research",
+      "dataSource": "msd-task01",
+      "gate": "B0",
+      "expiryDate": "2027-02-14"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.OperationalInsights/workspaces",
+      "apiVersion": "2023-09-01",
+      "name": "log-msdbrain-pilot-cc-01",
+      "location": "canadacentral",
+      "tags": "[union(variables('tags'), createObject('component', 'logs'))]",
+      "properties": {
+        "sku": {"name": "PerGB2018"},
+        "retentionInDays": 30,
+        "workspaceCapping": {"dailyQuotaGb": 0.5}
+      }
+    },
+    {
+      "type": "Microsoft.Insights/components",
+      "apiVersion": "2020-02-02",
+      "name": "appi-msdbrain-pilot-cc-01",
+      "location": "canadacentral",
+      "kind": "web",
+      "tags": "[union(variables('tags'), createObject('component', 'logs'))]",
+      "dependsOn": ["[resourceId('Microsoft.OperationalInsights/workspaces', 'log-msdbrain-pilot-cc-01')]"],
+      "properties": {
+        "Application_Type": "web",
+        "WorkspaceResourceId": "[resourceId('Microsoft.OperationalInsights/workspaces', 'log-msdbrain-pilot-cc-01')]",
+        "IngestionMode": "LogAnalytics"
+      }
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults",
+      "apiVersion": "2023-07-01",
+      "name": "kv-msdbrain-pilot-cc-01",
+      "location": "canadacentral",
+      "tags": "[union(variables('tags'), createObject('component', 'secrets'))]",
+      "dependsOn": ["[resourceId('Microsoft.Insights/components', 'appi-msdbrain-pilot-cc-01')]"],
+      "properties": {
+        "tenantId": "[parameters('tenantId')]",
+        "sku": {"family": "A", "name": "standard"},
+        "enableRbacAuthorization": true,
+        "enableSoftDelete": true,
+        "softDeleteRetentionInDays": 7,
+        "accessPolicies": [],
+        "publicNetworkAccess": "Enabled"
+      }
+    },
+    {
+      "type": "Microsoft.ContainerRegistry/registries",
+      "apiVersion": "2023-07-01",
+      "name": "crmsdbrainpilotcc01",
+      "location": "canadacentral",
+      "tags": "[union(variables('tags'), createObject('component', 'registry'))]",
+      "sku": {"name": "Basic"},
+      "dependsOn": ["[resourceId('Microsoft.KeyVault/vaults', 'kv-msdbrain-pilot-cc-01')]"],
+      "properties": {
+        "adminUserEnabled": false,
+        "publicNetworkAccess": "Enabled"
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-05-01",
+      "name": "stmsdbrainmlwpilotcc01",
+      "location": "canadacentral",
+      "kind": "StorageV2",
+      "tags": "[union(variables('tags'), createObject('component', 'ml-storage'))]",
+      "sku": {"name": "Standard_LRS"},
+      "dependsOn": ["[resourceId('Microsoft.ContainerRegistry/registries', 'crmsdbrainpilotcc01')]"],
+      "properties": {
+        "accessTier": "Hot",
+        "isHnsEnabled": false,
+        "supportsHttpsTrafficOnly": true,
+        "minimumTlsVersion": "TLS1_2",
+        "allowBlobPublicAccess": false,
+        "allowSharedKeyAccess": false,
+        "defaultToOAuthAuthentication": true,
+        "allowCrossTenantReplication": false,
+        "publicNetworkAccess": "Enabled",
+        "networkAcls": {"defaultAction": "Allow", "bypass": "AzureServices"}
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "properties": {
+    "amount": 100,
+    "category": "Cost",
+    "timeGrain": "Quarterly",
+    "timePeriod": {
+      "startDate": "2026-11-01T00:00:00Z",
+      "endDate": "2026-12-22T00:00:00Z"
+    },
+    "notifications": {
+      "actual-50": {
+        "enabled": true,
+        "operator": "GreaterThanOrEqualTo",
+        "threshold": 50,
+        "thresholdType": "Actual",
+        "contactEmails": ["otekin@tbconsulting.ca"],
+        "locale": "en-us"
+      },
+      "actual-75": {
+        "enabled": true,
+        "operator": "GreaterThanOrEqualTo",
+        "threshold": 75,
+        "thresholdType": "Actual",
+        "contactEmails": ["otekin@tbconsulting.ca"],
+        "locale": "en-us"
+      },
+      "actual-90": {
+        "enabled": true,
+        "operator": "GreaterThanOrEqualTo",
+        "threshold": 90,
+        "thresholdType": "Actual",
+        "contactEmails": ["otekin@tbconsulting.ca"],
+        "locale": "en-us"
+      },
+      "forecast-100": {
+        "enabled": true,
+        "operator": "GreaterThanOrEqualTo",
+        "threshold": 100,
+        "thresholdType": "Forecasted",
+        "contactEmails": ["otekin@tbconsulting.ca"],
+        "locale": "en-us"
+      }
+    }
+  }
+}

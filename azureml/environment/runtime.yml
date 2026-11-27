@@ -1,0 +1,18 @@
+{
+  "$schema": "https://azuremlschemas.azureedge.net/latest/environment.schema.json",
+  "name": "msd-brain-runtime",
+  "version": "1",
+  "description": "Research-only Python 3.10, torch 2.7.1+cu118 and nnU-Net 2.5.1; hash-locked overlay on immutable official MCR base. Image-only registration, no implicit environment build.",
+  "image": "crmsdbrainpilotcc01.azurecr.io/msd-brain-runtime@sha256:71775764eac24ae384697e6cc2fa21cbecb95b3f8b055501084ca909013b1126",
+  "tags": {
+    "project": "msd-brain-poc",
+    "environment": "pilot",
+    "costCentre": "TR06",
+    "dataClassification": "public-research",
+    "dataSource": "msd-task01",
+    "gate": "B1",
+    "expiryDate": "2027-02-14",
+    "component": "runtime",
+    "runId": "pilot-runtime-001"
+  }
+}

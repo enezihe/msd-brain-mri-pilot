@@ -1,0 +1,2 @@
+azureml/environment/Dockerfile text eol=lf
+azureml/environment/*.lock.txt text eol=lf

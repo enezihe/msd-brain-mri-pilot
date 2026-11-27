@@ -1,0 +1,11 @@
+{
+  "name": "ml",
+  "version": "2.44.1",
+  "azure_cli_version_checked": "2.84.0",
+  "installation": "isolated-session-directory",
+  "automatic_extension_upgrade": false,
+  "package_metadata_version_verified": true,
+  "official_wheel_sha256": "cd3560174fa6e34990dd353959e69413a21f84bcb322a90c3d6ba4ebfc57cbd9",
+  "azure_cli_reports_version": "Unknown",
+  "system_datastores_auth_mode_supported_by_installed_schema": true
+}

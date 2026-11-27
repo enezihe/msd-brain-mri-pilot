@@ -1,0 +1,24 @@
+{
+  "$schema": "https://azuremlschemas.azureedge.net/latest/amlCompute.schema.json",
+  "name": "cpu-dev",
+  "type": "amlcompute",
+  "location": "canadacentral",
+  "size": "Standard_D4ds_v5",
+  "tier": "dedicated",
+  "min_instances": 0,
+  "max_instances": 1,
+  "idle_time_before_scale_down": 120,
+  "ssh_public_access_enabled": false,
+  "identity": {"type": "system_assigned"},
+  "tags": {
+    "project": "msd-brain-poc",
+    "environment": "pilot",
+    "owner": "otekin@tbconsulting.ca",
+    "costCentre": "TR06",
+    "dataClassification": "public-research",
+    "dataSource": "msd-task01",
+    "gate": "B1",
+    "expiryDate": "2027-02-14",
+    "component": "compute"
+  }
+}

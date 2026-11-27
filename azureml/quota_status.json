@@ -1,0 +1,52 @@
+{
+  "region": "canadacentral",
+  "first_submitted_utc": "2026-11-23T01:59:17.489541+00:00",
+  "request_status_checked_utc": "2026-11-23T02:30:30.6431576Z",
+  "requests": [
+    {
+      "quota": "TotalLowPriorityCores",
+      "requested_limit": 24,
+      "quota_request_id": "9b2add5c-d533-4443-b072-39f19574dc02",
+      "status": "Succeeded",
+      "effective_limit": 24
+    },
+    {
+      "quota": "Standard NCASv3_T4 Family",
+      "requested_limit": 8,
+      "quota_request_id": "26b728f1-a185-410c-839b-5876977d7803",
+      "status": "Failed",
+      "error_code": "QuotaNotAvailableForResource",
+      "effective_limit": 0,
+      "risk_gate": "B0"
+    },
+    {
+      "quota": "standardNCADSA100v4Family",
+      "requested_limit": 24,
+      "quota_request_id": "f044231e-28da-4730-839f-c5141e532671",
+      "status": "Failed",
+      "error_code": "QuotaNotAvailableForResource",
+      "effective_limit": 0,
+      "risk_gate": "B3",
+      "fallback": "T4 pilot; no H100 substitution"
+    },
+    {
+      "quota": "standardDDSv5Family",
+      "requested_limit": 8,
+      "quota_request_id": "5bceed08-7ffc-42b2-b67c-98185aa86479",
+      "status": "Succeeded",
+      "effective_limit": 8
+    },
+    {
+      "quota": "TotalDedicatedCores",
+      "requested_limit": 40,
+      "current_limit": 28,
+      "status": "DeferredByUser",
+      "quota_request_id": null,
+      "self_service_supported": false
+    }
+  ],
+  "new_compute_created": false,
+  "workspace_dependencies_created": true,
+  "support_contact_details_submitted": false,
+  "no_requests_cancelled_or_resubmitted": true
+}

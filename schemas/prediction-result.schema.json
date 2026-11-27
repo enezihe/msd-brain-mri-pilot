@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Research-only MSD Task01 source-grid segmentation result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "case_id", "status", "error", "volumes_ml",
+    "source_image_sha256", "mask_sha256", "mask_file_sha256",
+    "mask_hash_kind", "timings"
+  ],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "case_id": {"type": "string", "pattern": "^BRATS_[0-9]{3}$"},
+    "status": {"enum": ["success", "failed", "abstained"]},
+    "error": {"type": ["string", "null"], "minLength": 1},
+    "source_image_sha256": {"$ref": "#/$defs/nullableHash"},
+    "mask_sha256": {"$ref": "#/$defs/nullableHash"},
+    "mask_file_sha256": {"$ref": "#/$defs/nullableHash"},
+    "mask_hash_kind": {"const": "uint8-c-order-voxels"},
+    "case_kind": {"enum": ["validation", "synthetic_fixture"]},
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id", "checkpoint_sha256", "plans_sha256", "dataset_sha256", "split_sha256",
+        "runtime_image_digest", "configuration", "fold", "test_time_mirroring",
+        "tile_step_size", "use_gaussian", "accumulation_device", "deterministic"
+      ],
+      "properties": {
+        "run_id": {"const": "pilot-smoke-001"},
+        "checkpoint_sha256": {"$ref": "#/$defs/hash"},
+        "plans_sha256": {"$ref": "#/$defs/hash"},
+        "dataset_sha256": {"$ref": "#/$defs/hash"},
+        "split_sha256": {"$ref": "#/$defs/hash"},
+        "runtime_image_digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+        "configuration": {"const": "3d_fullres"},
+        "fold": {"type": "integer", "const": 0},
+        "test_time_mirroring": {"type": "boolean"},
+        "tile_step_size": {"const": 0.5},
+        "use_gaussian": {"const": true},
+        "accumulation_device": {"const": "cpu"},
+        "deterministic": {"const": true}
+      }
+    },
+    "grid_verification": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": [
+        "source_shape", "mask_shape", "source_affine", "mask_affine",
+        "shape_verified", "affine_verified", "region_subset_verified"
+      ],
+      "properties": {
+        "source_shape": {"$ref": "#/$defs/spatialShape"},
+        "mask_shape": {"$ref": "#/$defs/spatialShape"},
+        "source_affine": {"$ref": "#/$defs/affine"},
+        "mask_affine": {"$ref": "#/$defs/affine"},
+        "shape_verified": {"const": true},
+        "affine_verified": {"const": true},
+        "region_subset_verified": {"const": true}
+      }
+    },
+    "volumes_ml": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "required": ["WT", "TC", "ET"],
+          "additionalProperties": false,
+          "properties": {
+            "WT": {"type": "number", "minimum": 0},
+            "TC": {"type": "number", "minimum": 0},
+            "ET": {"type": "number", "minimum": 0}
+          }
+        }
+      ]
+    },
+    "timings": {
+      "type": "object",
+      "required": ["total_seconds"],
+      "additionalProperties": false,
+      "properties": {
+        "total_seconds": {"type": "number", "minimum": 0},
+        "model_load_seconds": {"type": ["number", "null"], "minimum": 0},
+        "cold_seconds": {"type": ["number", "null"], "minimum": 0},
+        "warm_seconds": {"type": ["number", "null"], "minimum": 0},
+        "cold_scope": {"type": "string", "minLength": 1},
+        "warm_scope": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "success"}}},
+      "then": {
+        "properties": {
+          "volumes_ml": {"type": "object"},
+          "source_image_sha256": {"type": "string"},
+          "mask_sha256": {"type": "string"},
+          "mask_file_sha256": {"type": "string"},
+          "grid_verification": {"type": "object"},
+          "error": {"type": "null"}
+        }
+      },
+      "else": {
+        "properties": {
+          "volumes_ml": {"type": "null"},
+          "mask_sha256": {"type": "null"},
+          "mask_file_sha256": {"type": "null"},
+          "grid_verification": {"type": "null"},
+          "error": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    {
+      "if": {"required": ["model"]},
+      "then": {
+        "required": ["case_kind", "grid_verification"],
+        "properties": {
+          "timings": {
+            "required": ["model_load_seconds", "cold_seconds", "warm_seconds", "cold_scope", "warm_scope"]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "nullableHash": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "spatialShape": {
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "items": {"type": "integer", "minimum": 1}
+    },
+    "affine": {
+      "type": "array", "minItems": 4, "maxItems": 4,
+      "items": {
+        "type": "array", "minItems": 4, "maxItems": 4,
+        "items": {"type": "number"}
+      }
+    }
+  }
+}

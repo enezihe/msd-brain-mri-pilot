@@ -1,0 +1,49 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+name: msd-pilot-recovery-002
+display_name: MSD recovery attempt 2; resume once from last complete pair
+experiment_name: msd-brain-pilot
+code: ..\..
+command: >-
+  /opt/mri-runtime/bin/python -m unittest discover -s tests -p test_smoke_train.py -v
+  && /opt/mri-runtime/bin/python smoke_train.py
+  --recovery-attempt 2
+  --prepared '${{inputs.prepared}}'
+  --report '${{outputs.reports}}'
+compute: azureml:gpu-spot
+environment: azureml:msd-brain-runtime:1
+identity:
+  type: managed
+resources:
+  instance_count: 1
+  shm_size: 2g
+limits:
+  timeout: 7200
+inputs:
+  prepared:
+    type: uri_folder
+    mode: download
+    path: azureml://datastores/msd_outputs/paths/prepared/pilot-prepare-002/
+outputs:
+  reports:
+    type: uri_folder
+    mode: upload
+    path: azureml://datastores/msd_outputs/paths/runs/pilot-recovery-001/reports/attempt-002/
+environment_variables:
+  CUDA_VISIBLE_DEVICES: "0"
+  ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS: "2"
+  MKL_NUM_THREADS: "2"
+  OMP_NUM_THREADS: "2"
+  OPENBLAS_NUM_THREADS: "2"
+  nnUNet_compile: "false"
+  nnUNet_n_proc_DA: "2"
+tags:
+  gate: B1
+  project: msd-brain-poc
+  environment: pilot
+  costCentre: TR06
+  dataClassification: public-research
+  dataSource: msd-task01
+  expiryDate: "2027-02-14"
+  run_id: pilot-recovery-001
+  attempt: "2"

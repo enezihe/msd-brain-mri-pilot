@@ -1,0 +1,47 @@
+{
+  "$schema": "https://azuremlschemas.azureedge.net/latest/commandJob.schema.json",
+  "type": "command",
+  "name": "msd-pilot-cpu-prepare-002",
+  "display_name": "MSD pilot train-only planning and CPU preparation",
+  "experiment_name": "msd-brain-pilot",
+  "code": "../..",
+  "compute": "azureml:cpu-dev",
+  "environment": "azureml:msd-brain-runtime:1",
+  "identity": {"type": "managed"},
+  "limits": {"timeout": 10800},
+  "resources": {"instance_count": 1, "shm_size": "2g"},
+  "environment_variables": {
+    "OMP_NUM_THREADS": "2",
+    "MKL_NUM_THREADS": "2",
+    "OPENBLAS_NUM_THREADS": "2",
+    "ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS": "2",
+    "CUDA_VISIBLE_DEVICES": ""
+  },
+  "inputs": {
+    "data": {
+      "type": "uri_folder",
+      "path": "azureml://datastores/msd_dev/paths/task01/release-v1/split-v1/pilot-20/",
+      "mode": "download"
+    }
+  },
+  "outputs": {
+    "prepared": {
+      "type": "uri_folder",
+      "path": "azureml://datastores/msd_outputs/paths/prepared/pilot-prepare-002/",
+      "mode": "upload"
+    }
+  },
+  "command": "/opt/mri-runtime/bin/python -m unittest discover -s tests -v && /opt/mri-runtime/bin/python cpu_prepare.py --data ${{inputs.data}} --output ${{outputs.prepared}} --manifest-sha256 4d8e79117ec79c8e25e502fc2acaf3a23da55fae87f002db4610fba2db54a5fc",
+  "tags": {
+    "project": "msd-brain-poc",
+    "environment": "pilot",
+    "owner": "otekin@tbconsulting.ca",
+    "costCentre": "TR06",
+    "dataClassification": "public-research",
+    "dataSource": "msd-task01",
+    "gate": "B1",
+    "expiryDate": "2027-02-14",
+    "component": "compute",
+    "runId": "pilot-prepare-002"
+  }
+}
